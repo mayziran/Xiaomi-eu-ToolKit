@@ -52,6 +52,52 @@ class HookEntry : XposedModule() {
 
             RegionSpoofPrefs.DOWNLOADS_UI_PACKAGE ->
                 flipInternationalBuildFlag(classLoader)
+
+            RegionSpoofPrefs.BACKUP_PACKAGE ->
+                hookBackupSmartStorage(classLoader)
+        }
+    }
+
+    /**
+     * 小米备份：国际版/欧版下 `NASBaseActivity.onCreate` 会 `if (IS_INTERNATIONAL_BUILD) finishAffinity()`，
+     * 直接把“智能存储/云端备份”页面关掉。
+     *
+     * 这里做最小手术：只在该 `onCreate` 执行期间把框架字段临时置 false，返回后立刻还原，
+     * 页面其它时刻与其它逻辑保持原样。字段是静态 final（运行期计算，非编译期常量），
+     * 用 accessFlags 去掉 FINAL 位后即可临时改写。
+     */
+    private fun hookBackupSmartStorage(classLoader: ClassLoader) {
+        try {
+            val buildClass = Class.forName(FRAMEWORK_BUILD_CLASS, false, classLoader)
+            val field = buildClass.getDeclaredField(FIELD_INTERNATIONAL)
+            field.isAccessible = true
+            makeWritable(field)
+
+            val nasBase = Class.forName(NAS_BASE_ACTIVITY, false, classLoader)
+            val onCreate = nasBase.getDeclaredMethod("onCreate", android.os.Bundle::class.java)
+            hook(onCreate).setId("region-spoof:smart-storage").intercept { chain ->
+                val original = runCatching { field.getBoolean(null) }.getOrDefault(false)
+                if (original) runCatching { field.setBoolean(null, false) }
+                try {
+                    chain.proceed()
+                } finally {
+                    if (original) runCatching { field.setBoolean(null, true) }
+                }
+            }
+            log(Log.INFO, TAG, "[$packageName] hooked $NAS_BASE_ACTIVITY.onCreate (temporary non-international)")
+        } catch (t: Throwable) {
+            log(Log.ERROR, TAG, "[$packageName] hook smart storage failed", t)
+        }
+    }
+
+    /** 静态 final 字段：清掉 FINAL 修饰位后才能临时改写。 */
+    private fun makeWritable(field: Field) {
+        try {
+            field.setBoolean(null, field.getBoolean(null))
+        } catch (e: IllegalAccessException) {
+            val accessFlags = Field::class.java.getDeclaredField("accessFlags")
+            accessFlags.isAccessible = true
+            accessFlags.setInt(field, field.modifiers and Modifier.FINAL.inv())
         }
     }
 
@@ -192,6 +238,9 @@ class HookEntry : XposedModule() {
 
         /** 下载程序的区域门（未混淆）。 */
         private const val ENGINE_GATE_CLASS = "com.android.providers.downloads.util.BuildUtils"
+
+        /** 小米备份的智能存储/NAS 页面。 */
+        private const val NAS_BASE_ACTIVITY = "com.miui.backup.nas.NASBaseActivity"
 
         /** 框架类与字段：所有"是不是国际版"判断的源头。 */
         private const val FRAMEWORK_BUILD_CLASS = "miui.os.Build"

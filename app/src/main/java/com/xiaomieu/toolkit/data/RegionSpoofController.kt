@@ -6,15 +6,16 @@ import com.xiaomieu.toolkit.service.ServiceHolder
 /** app 侧对区域伪装开关的读写，走 LSPosed 的 remote preferences；服务未连接时读返回 null、写返回 false。 */
 object RegionSpoofController {
 
-    data class State(val weather: Boolean, val download: Boolean)
+    data class State(val weather: Boolean, val download: Boolean, val smartStorage: Boolean)
 
-    /** 读取两个开关；服务未连接或读取失败返回 null。 */
+    /** 读取三个开关；服务未连接或读取失败返回 null。 */
     fun read(): State? {
         val prefs = prefs() ?: return null
         return runCatching {
             State(
                 weather = prefs.getBoolean(RegionSpoofPrefs.KEY_WEATHER, RegionSpoofPrefs.DEFAULT_ENABLED),
                 download = prefs.getBoolean(RegionSpoofPrefs.KEY_DOWNLOAD, RegionSpoofPrefs.DEFAULT_ENABLED),
+                smartStorage = prefs.getBoolean(RegionSpoofPrefs.KEY_SMART_STORAGE, RegionSpoofPrefs.DEFAULT_ENABLED),
             )
         }.getOrNull()
     }

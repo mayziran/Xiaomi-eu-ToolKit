@@ -21,6 +21,7 @@ data class RegionSpoofUiState(
     val connected: Boolean = false,
     val weather: Boolean = false,
     val download: Boolean = false,
+    val smartStorage: Boolean = false,
     val missingScope: List<String> = emptyList(),
 )
 
@@ -51,6 +52,7 @@ class RegionSpoofViewModel : ViewModel() {
                         connected = true,
                         weather = snapshot.first.weather,
                         download = snapshot.first.download,
+                        smartStorage = snapshot.first.smartStorage,
                         missingScope = snapshot.second,
                     )
                     return@launch
@@ -64,6 +66,8 @@ class RegionSpoofViewModel : ViewModel() {
 
     fun setDownload(enabled: Boolean) = set(RegionSpoofPrefs.KEY_DOWNLOAD, enabled)
 
+    fun setSmartStorage(enabled: Boolean) = set(RegionSpoofPrefs.KEY_SMART_STORAGE, enabled)
+
     private fun set(key: String, value: Boolean) {
         val current = _state.value
         if (!current.connected) return
@@ -72,6 +76,7 @@ class RegionSpoofViewModel : ViewModel() {
         _state.value = when (key) {
             RegionSpoofPrefs.KEY_WEATHER -> current.copy(weather = value)
             RegionSpoofPrefs.KEY_DOWNLOAD -> current.copy(download = value)
+            RegionSpoofPrefs.KEY_SMART_STORAGE -> current.copy(smartStorage = value)
             else -> current
         }
         viewModelScope.launch {
