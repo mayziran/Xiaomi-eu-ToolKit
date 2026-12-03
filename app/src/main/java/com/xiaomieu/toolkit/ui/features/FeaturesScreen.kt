@@ -102,6 +102,19 @@ fun FeaturesScreen(
             )
             HorizontalDivider()
 
+            SettingRow(
+                title = "壁纸：随屏滚动",
+                subtitle = when {
+                    !region.connected -> "未连接模块，请先在 LSPosed 中启用本模块"
+                    region.wallpaperScroll -> "已开启：重启壁纸应用后生效"
+                    else -> "已关闭"
+                },
+                checked = region.wallpaperScroll,
+                onCheckedChange = regionViewModel::setWallpaperScroll,
+                enabled = region.connected,
+            )
+            HorizontalDivider()
+
             if (region.connected && region.missingScope.isNotEmpty()) {
                 Text(
                     text = "以下应用还没加入本模块作用域，开关不会生效，请在 LSPosed 中勾选：" +

@@ -10,14 +10,18 @@ import java.lang.reflect.Modifier
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * LSPosed 入口：在目标进程里改写区域判定点，让天气走国内数据源、下载管理启用迅雷加速。
+ * LSPosed 入口：在目标进程里改判定点，让天气走国内数据源、下载管理启用迅雷加速、
+ * 小米备份解锁智能存储、壁纸支持随屏滚动。
  *
  * - 天气：`ToolsNet.getText` —— 把请求 URL 里的 `isGlobal` 改成 `false`
  * - 下载程序：`BuildUtils.isInternationalVersion()` —— 固定 `false`（引擎初始化 + 下载走迅雷）
  * - 下载 UI：`miui.os.Build.IS_INTERNATIONAL_BUILD` —— 置 `false`（设置页出现"迅雷加速"）
+ * - 小米备份：`NASBaseActivity.onCreate` 执行期间临时把 `IS_INTERNATIONAL_BUILD` 置 `false`
+ * - 壁纸：交给 [WallpaperScrollHook]，让澎湃 OS3/4 支持随屏滚动
  *
  * 除下载 UI 外都不翻全局字段：那个字段牵着 App 所有区域分支（天气 32 处引用，含布局与初始化），
- * 翻了会崩。这里只改真正决定结果的地方，App 的界面与初始化流程不碰。三处用到的类名/字段名均未被混淆。
+ * 翻了会崩；小米备份也只在页面创建期间临时翻一下。这里只改真正决定结果的地方，App 的界面与
+ * 初始化流程不碰。用到的类名/字段名均未被混淆。
  */
 class HookEntry : XposedModule() {
 
@@ -55,12 +59,15 @@ class HookEntry : XposedModule() {
 
             RegionSpoofPrefs.BACKUP_PACKAGE ->
                 hookBackupSmartStorage(classLoader)
+
+            RegionSpoofPrefs.WALLPAPER_PACKAGE ->
+                WallpaperScrollHook.install(this, classLoader)
         }
     }
 
     /**
-     * 小米备份：国际版/欧版下 `NASBaseActivity.onCreate` 会 `if (IS_INTERNATIONAL_BUILD) finishAffinity()`，
-     * 直接把“智能存储/云端备份”页面关掉。
+     * 小米备份：国际版标识下 `NASBaseActivity.onCreate` 会 `if (IS_INTERNATIONAL_BUILD) finishAffinity()`，
+     * 直接把「智能存储」页面关掉。
      *
      * 这里做最小手术：只在该 `onCreate` 执行期间把框架字段临时置 false，返回后立刻还原，
      * 页面其它时刻与其它逻辑保持原样。字段是静态 final（运行期计算，非编译期常量），

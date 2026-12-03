@@ -22,10 +22,11 @@ data class RegionSpoofUiState(
     val weather: Boolean = false,
     val download: Boolean = false,
     val smartStorage: Boolean = false,
+    val wallpaperScroll: Boolean = false,
     val missingScope: List<String> = emptyList(),
 )
 
-/** 「功能」页的两个区域伪装开关；hook 在目标应用启动时安装，改动要等它下次启动生效。 */
+/** 「功能」页的各功能开关；hook 在目标应用启动时安装，改动要等它下次启动生效。 */
 class RegionSpoofViewModel : ViewModel() {
 
     private val _state = MutableStateFlow(RegionSpoofUiState())
@@ -53,6 +54,7 @@ class RegionSpoofViewModel : ViewModel() {
                         weather = snapshot.first.weather,
                         download = snapshot.first.download,
                         smartStorage = snapshot.first.smartStorage,
+                        wallpaperScroll = snapshot.first.wallpaperScroll,
                         missingScope = snapshot.second,
                     )
                     return@launch
@@ -68,6 +70,8 @@ class RegionSpoofViewModel : ViewModel() {
 
     fun setSmartStorage(enabled: Boolean) = set(RegionSpoofPrefs.KEY_SMART_STORAGE, enabled)
 
+    fun setWallpaperScroll(enabled: Boolean) = set(RegionSpoofPrefs.KEY_WALLPAPER_SCROLL, enabled)
+
     private fun set(key: String, value: Boolean) {
         val current = _state.value
         if (!current.connected) return
@@ -77,6 +81,7 @@ class RegionSpoofViewModel : ViewModel() {
             RegionSpoofPrefs.KEY_WEATHER -> current.copy(weather = value)
             RegionSpoofPrefs.KEY_DOWNLOAD -> current.copy(download = value)
             RegionSpoofPrefs.KEY_SMART_STORAGE -> current.copy(smartStorage = value)
+            RegionSpoofPrefs.KEY_WALLPAPER_SCROLL -> current.copy(wallpaperScroll = value)
             else -> current
         }
         viewModelScope.launch {

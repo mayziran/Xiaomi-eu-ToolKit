@@ -19,8 +19,8 @@ android {
         // 所以最低只能到 29（Android 9 上模块会加载失败）。
         minSdk 29
         targetSdk 37
-        versionCode 3
-        versionName "1.0.2"
+        versionCode 4
+        versionName "1.0.3"
     }
 
     // 发布签名：从项目根目录的 keystore.properties 读（该文件不进仓库，见 .gitignore）。

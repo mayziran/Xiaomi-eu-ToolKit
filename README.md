@@ -88,10 +88,11 @@
 | **天气：国内数据源** | 打开后重启天气，天气改用国内数据源 |
 | **下载管理：迅雷加速** | 打开后重启下载管理，设置里出现迅雷加速 |
 | **小米备份：解锁智能存储** | 打开后重启小米备份，可进入因国际版标识被禁用的「智能存储」页面 |
+| **壁纸：随屏滚动** | 打开后重启壁纸应用，让澎湃 OS3/4 支持随屏滚动壁纸 |
 | **隐藏系统应用** | 全局开关，所有应用列表通用（默认隐藏） |
 
-> 天气、下载管理、小米备份这几个开关走 LSPosed，所以**必须先在 LSPosed 里启用本模块**，否则开关是灰的。
-> 如果某些目标应用（含 `com.miui.backup`）没有勾进 LSPosed 作用域，页面会用红字提醒你 —— 不勾的话开关不会生效。
+> 天气、下载管理、小米备份、壁纸这几个开关走 LSPosed，所以**必须先在 LSPosed 里启用本模块**，否则开关是灰的。
+> 如果某些目标应用（含 `com.miui.backup`、`com.miui.miwallpaper`）没有勾进 LSPosed 作用域，页面会用红字提醒你 —— 不勾的话开关不会生效。
 
 ### 机型伪装
 
@@ -217,5 +218,6 @@ Copyright (C) 2026 mayziran
 - [SherlockChiang/MiPushFramework](https://github.com/SherlockChiang/MiPushFramework)（GPL-3.0）
 - 配套的 [Xiaomi-eu-ToolKit-Zygisk](https://github.com/mayziran/Xiaomi-eu-ToolKit-Zygisk) 精简自
   [MiPushZygisk](https://gitlab.com/magisk3171/MiPushZygisk)（GPL-3.0）
+- [BlizzardAn225/HyperOS3ScrollSetter](https://github.com/BlizzardAn225/HyperOS3ScrollSetter)（GPL-3.0）
 
 依赖：libxposed（Apache-2.0）、libsu（Apache-2.0）、AndroidX / Compose（Apache-2.0）。
