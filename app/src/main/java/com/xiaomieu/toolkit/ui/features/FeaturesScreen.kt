@@ -93,8 +93,8 @@ fun FeaturesScreen(
                 title = "小米备份：解锁智能存储",
                 subtitle = when {
                     !region.connected -> "未连接模块，请先在 LSPosed 中启用本模块"
-                    region.smartStorage -> "已开启：重启小米备份后可进入智能存储/云端备份"
-                    else -> "已关闭：国际版/欧版会禁用云端备份"
+                    region.smartStorage -> "已开启：重启小米备份后可进入智能存储页"
+                    else -> "已关闭：国际版标识会隐藏此页（NAS 备份，无需求不开）"
                 },
                 checked = region.smartStorage,
                 onCheckedChange = regionViewModel::setSmartStorage,
